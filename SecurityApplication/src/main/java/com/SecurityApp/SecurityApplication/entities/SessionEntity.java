@@ -1,16 +1,17 @@
 package com.SecurityApp.SecurityApplication.entities;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+
+import java.time.LocalDateTime;
 
 @Entity
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
+@Builder
 public class SessionEntity {
 
     @Id
@@ -18,8 +19,10 @@ public class SessionEntity {
     private Long id;
 
     @Column(unique = true, nullable = false)
-    private Long userId;
+    private String refreshToken;
 
-    @Column(unique = true, nullable = false)
-    private String token;
+    private LocalDateTime lastUsedAt;
+
+    @ManyToOne
+    private User user;
 }

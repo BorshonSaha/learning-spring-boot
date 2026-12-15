@@ -4,7 +4,7 @@ import com.SecurityApp.SecurityApplication.dto.LoginDto;
 import com.SecurityApp.SecurityApplication.dto.LoginResponseDto;
 import com.SecurityApp.SecurityApplication.entities.SessionEntity;
 import com.SecurityApp.SecurityApplication.entities.User;
-import com.SecurityApp.SecurityApplication.repositories.SessionEntityRepository;
+import com.SecurityApp.SecurityApplication.repositories.SessionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -17,8 +17,9 @@ public class AuthService {
 
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
-    private final SessionEntityRepository sessionEntityRepository;
+    private final SessionRepository sessionRepository;
     private final UserService userService;
+    private final SessionService sessionService;
 
     public LoginResponseDto login(LoginDto loginDto) {
         Authentication authentication = authenticationManager.authenticate(
@@ -30,18 +31,22 @@ public class AuthService {
         String accessToken = jwtService.generateAccessToken(user);
         String refreshToken = jwtService.generateRefreshToken(user);
 
-        SessionEntity session = sessionEntityRepository.findByUserId(user.getId())
-                .orElse(new SessionEntity());
+//        SessionEntity session = sessionRepository.findByUserId(user.getId())
+//                .orElse(new SessionEntity());
 
-        session.setUserId(user.getId());
-        session.setToken(accessToken);
-        sessionEntityRepository.save(session);
+//        session.setUserId(user.getId());
+//        session.setToken(accessToken);
+
+//        sessionRepository.save(session);
+
+        sessionService.generateNewSession(user, refreshToken);
 
         return new LoginResponseDto(user.getId(), accessToken, refreshToken);
     }
 
     public LoginResponseDto refreshToken(String refreshToken) {
         Long userId = jwtService.getUserIdFromToken(refreshToken);
+        sessionService.validateSession(refreshToken);
         User user = userService.getUserById(userId);
 
         String accessToken = jwtService.generateAccessToken(user);
