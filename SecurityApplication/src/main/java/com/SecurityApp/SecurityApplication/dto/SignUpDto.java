@@ -1,5 +1,6 @@
 package com.SecurityApp.SecurityApplication.dto;
 
+import com.SecurityApp.SecurityApplication.entities.enums.Permission;
 import com.SecurityApp.SecurityApplication.entities.enums.Role;
 import lombok.Data;
 
@@ -11,4 +12,5 @@ public class SignUpDto {
     private String email;
     private String password;
     private Set<Role> roles;
+    private Set<Permission> permissions;
 }
